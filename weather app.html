@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meteo App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f9f8ff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .weather-app {
+      background: white;
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    input {
+      padding: 10px;
+      width: 70%;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #8c6cf7;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-left: 5px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #7a5ce5;
+    }
+
+    .weather-info {
+      margin-top: 20px;
+    }
+
+    .city {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .temperature {
+      font-size: 60px;
+      font-weight: bold;
+      margin-top: -10px;
+    }
+
+    .description,
+    .humidity,
+    .wind {
+      color: #666;
+      margin: 6px 0;
+    }
+
+    footer {
+      font-size: 13px;
+      margin-top: 30px;
+      color: #666;
+    }
+
+    footer a {
+      color: #7a5ce5;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="weather-app">
+    <input type="text" id="city-input" placeholder="Enter a city..." />
+    <button onclick="searchCity()">Search</button>
+    <div class="weather-info" id="weather-info"></div>
+  </div>
+
+  <footer>
+    This project was coded by <strong>Nthabiseng</strong>,
+    is <a href="https://github.com/" target="_blank">open-sourced on GitHub</a>
+    and <a href="https://www.netlify.com/" target="_blank">hosted on Netlify</a>.
+  </footer>
+
+  <script>
+    async function searchCity() {
+      const city = document.getElementById("city-input").value.trim();
+      if (!city) {
+        alert("Please enter a city name");
+        return;
+      }
+
+      const apiKey = "ee1c06e74de726e23964d02c34a6992e";
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          alert("City not found");
+          return;
+        }
+
+        const data = await response.json();
+
+        // Add emojis for weather conditions 😄
+        const emojiMap = {
+          Clear: "☀️",
+          Clouds: "☁️",
+          Rain: "🌧️",
+          Drizzle: "🌦️",
+          Thunderstorm: "⛈️",
+          Snow: "❄️",
+          Mist: "🌫️",
+          Smoke: "💨",
+          Haze: "🌁",
+          Dust: "🌪️",
+          Fog: "🌫️",
+          Sand: "🌪️",
+          Ash: "🌋",
+          Squall: "🌬️",
+          Tornado: "🌪️"
+        };
+
+        const weatherMain = data.weather[0].main;
+        const emoji = emojiMap[weatherMain] || "🌈";
+
+        const weatherDiv = document.getElementById("weather-info");
+        weatherDiv.innerHTML = `
+          <div class="city">${data.name} ${emoji}</div>
+          <div class="description">${data.weather[0].description}</div> 
+          <div class="temperature">${Math.round(data.main.temp)}°C</div>
+          <div class="humidity">Humidity: <strong>${data.main.humidity}%</strong></div>
+          <div class="wind">Wind: <strong>${data.wind.speed} km/h</strong></div>
+        `;
+      } catch (error) {
+        alert("Error fetching weather data");
+        console.error(error);
+      }
+    }
+  </script>
+
+  <footer style="text-align:center; margin-top:30px;">
+    <p>View my project on
+      <a href="https://github.com/nthabisengmashigo9-dotcom/meteo-app" target="_blank">GitHub</a>
+    </p>
+  </footer>
+</body>
+
+</html>
